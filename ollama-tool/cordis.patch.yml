@@ -1,0 +1,4 @@
+# Inserts the local Ollama tool set as a host-level row so every session can use it.
+- insert:
+    - id: tool-ollama
+      name: 'dsh-ollama-tool'

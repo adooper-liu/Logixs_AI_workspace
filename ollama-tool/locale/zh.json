@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "本地 Ollama 桥接",
+    "description": "新增 ollama_chat 工具，任一会话都能让本地 Ollama 模型处理单个任务，把大段文本留在上下文之外。",
+    "detail": "docs/DETAIL.md"
+  }
+}

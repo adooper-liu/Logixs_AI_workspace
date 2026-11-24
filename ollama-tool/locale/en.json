@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Local Ollama bridge",
+    "description": "Adds an ollama_chat tool so any session can run one prompt on the local Ollama model and keep bulky text out of the main context.",
+    "detail": "docs/DETAIL.md"
+  }
+}

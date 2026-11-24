@@ -1,0 +1,46 @@
+# ===== DSH / 插件管理的机器本地文件 =====
+.dsh-acl/
+.dsh-plugin-catalog.json
+.video-candidates.json
+
+# ===== 日志与运行产物 =====
+logs/
+*.log
+work/*.txt
+work/**/*.png
+
+# ===== Illustrator 桥接运行时 =====
+bridge/requests/
+bridge/processed/
+bridge/results/
+bridge/heartbeat.json
+
+# ===== 设计产物二进制 =====
+*.ai
+
+# ===== 归档（一次性文件，可随时清理）=====
+archive/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ===== Node =====
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ===== 环境与密钥 =====
+.env
+.env.*
+*.local
+
+# ===== IDE / OS =====
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store

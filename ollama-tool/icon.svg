@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Local Ollama bridge">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#g)"/>
+  <rect x="14" y="16" width="36" height="24" rx="7" fill="#ffffff" opacity="0.95"/>
+  <path d="M24 40 L24 48 L33 40 Z" fill="#ffffff" opacity="0.95"/>
+  <circle cx="23" cy="28" r="3" fill="#1d4ed8"/>
+  <circle cx="32" cy="28" r="3" fill="#1d4ed8"/>
+  <circle cx="41" cy="28" r="3" fill="#1d4ed8"/>
+  <rect x="20" y="50" width="24" height="3.5" rx="1.75" fill="#ffffff" opacity="0.8"/>
+</svg>
