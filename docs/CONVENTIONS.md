@@ -11,7 +11,7 @@
   - 一次性运行产物、抓包、备份 → `archive/`（可随时清理，不入 git）
   - 运行日志 → `logs/`（或项目内 `logs/`，不入 git）
   - 工作区级文档与规范 → `docs/`
-- 根目录只允许出现：一级目录、`README.md`、点开头的工具管理文件（`.gitignore` / `.editorconfig` / `.gitattributes` / `.dsh-plugin-catalog.json` / `.video-*`）。**新文件落在根目录视为违规，先归类再继续。**
+- 根目录只允许出现：一级目录、`README.md`、`CLAUDE.md`（AI 即时规范，自动加载）、点开头的工具管理文件（`.gitignore` / `.editorconfig` / `.gitattributes` / `.dsh-plugin-catalog.json` / `.video-*`）。**新文件落在根目录视为违规，先归类再继续。**
 
 ## 2. 命名规范
 

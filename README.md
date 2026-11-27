@@ -20,6 +20,7 @@
 
 ## 关键文档
 
+- [CLAUDE.md](CLAUDE.md) — AI 即时规范（Claude 会话自动加载；全局层在 `C:\Users\adoop\.claude\CLAUDE.md`）
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — 目录 / 命名 / 脚本 / 日志 / Git 规范
 
 ## 新项目接入

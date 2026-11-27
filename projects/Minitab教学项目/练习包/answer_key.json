@@ -1,0 +1,34 @@
+{
+  "孔径": {
+    "mean": 30.027,
+    "sd_within": 0.0232,
+    "sd_overall": 0.0231,
+    "cp": 1.43,
+    "cpk": 1.05,
+    "pp": 1.44,
+    "ppk": 1.05,
+    "below_lsl": 0,
+    "above_usl": 0
+  },
+  "同轴度": {
+    "mean": 0.0282,
+    "sd_within": 0.0073,
+    "sd_overall": 0.0081,
+    "cpk": 1.0,
+    "ppk": 0.9,
+    "over_usl": 0
+  },
+  "grr": {
+    "grr_sd": 0.0115,
+    "pct_grr_tolerance": 34.4,
+    "pct_grr_tv": 17.5,
+    "ndc": 7.9,
+    "repeatability_sd": 0.0106,
+    "reproducibility_sd": 0.0044
+  },
+  "出货检验": {
+    "n": 1200,
+    "ng": 15,
+    "ppm": 12500
+  }
+}
