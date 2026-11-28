@@ -3,7 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 
-const LOG = 'D:/Logix _aii/captured_request.json';
+const LOG = 'D:/Logixs_AI_workspace/captured_request.json';
 const PI = 'file:///C:/Users/adoop/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js';
 
 const MODEL_ID = process.argv[2] || 'qwen3.5:9b-dsh';

@@ -6,11 +6,10 @@
 
 | 目录 | 用途 | 版本管理 |
 |---|---|---|
-| `CrossBorderLogisticsSystem/` | 项目：跨境物流系统（`backend/` 目前为空壳，尚无代码） | 纳入 git |
 | `SupplyChainIntel/` | 项目：供应链情报引擎（模板+脚本入 git；活数据在 `D:\Logix_supply_chain\master·inbox·profiles`） | 纳入 git |
 | `ollama-tool/` | 项目：DSH 插件（Node.js ESM，为任意 DSH 会话提供 `ollama_chat` 本地模型工具） | 纳入 git |
 | `tools/` | Illustrator COM 桥接工具脚本（ai-bridge / ai / com-probe / keepalive） | 纳入 git |
-| `bridge/` | Illustrator 桥接运行时（requests / processed / results）；脚本与 `tools/` 重复 | 仅脚本入库，运行数据不入 |
+| `bridge/` | Illustrator 桥接运行时（requests / processed / results / heartbeat） | 不入 git（运行数据） |
 | `work/` | Illustrator JSX 脚本工作区（logo / 探针 / 测试脚本） | 脚本入库，产物不入 |
 | `logs/` | 运行日志输出目录（含 ACL 诊断报告等） | 不入 git |
 | `scripts/` | 工作区级脚本：ollama 基准测试、DSH 配置校验等 | 纳入 git |
@@ -33,5 +32,6 @@
 
 ## 已知事项
 
-- `tools/` 与 `bridge/` 中的 4 个 ps1 脚本内容重复（同一组桥接脚本的两份拷贝），后续应收敛到一处、另一处引用。
-- `scripts/verify_ollama_params.mjs`、`.video-rank.mjs` 内部仍引用旧工作区路径 `D:\Logix _aii`，迁移使用前需更新路径。
+- ~~`tools/` 与 `bridge/` 中的 4 个 ps1 脚本内容重复~~ 已核实不复存在：脚本仅在 `tools/`，`bridge/` 现为纯运行时目录（2026-11-28）。
+- ~~`scripts/verify_ollama_params.mjs`、`.video-rank.mjs` 内部仍引用旧工作区路径 `D:\Logix _aii`~~ 已修复（2026-11-28，全部指向 `D:\Logixs_AI_workspace`）。
+- 项目总索引（解读只做一次）：`docs/项目总索引.md`，生成器 `scripts/build_project_index.py`。

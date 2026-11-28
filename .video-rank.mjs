@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-const doc = JSON.parse(await readFile('D:\\Logix _aii\\.dsh-plugin-catalog.json', 'utf8'));
+const doc = JSON.parse(await readFile('D:\\Logixs_AI_workspace\\.dsh-plugin-catalog.json', 'utf8'));
 const plugins = doc.plugins || [];
 const pick = (v) => (v && typeof v === 'object' ? (v.zh || v.en || Object.values(v)[0] || '') : String(v || ''));
 const text = (p) => [p.name, pick(p.title), pick(p.description), pick(p.summary), (p.categories || []).map(pick).join(' '), (p.labels || p.tags || []).map(pick).join(' ')].join(' ').toLowerCase();
@@ -39,4 +39,4 @@ for (const c of cands.slice(0, 35)) {
   console.log([dl.get(c.p.name), c.p.name, c.stagesHit.join('+'), c.desc].join(' | '));
 }
 const out = cands.map((c) => ({ name: c.p.name, dl: dl.get(c.p.name), stages: c.stagesHit, desc: c.desc, source: c.p.source }));
-await import('node:fs/promises').then((fs) => fs.writeFile('D:\\Logix _aii\\.video-candidates.json', JSON.stringify(out, null, 1)));
+await import('node:fs/promises').then((fs) => fs.writeFile('D:\\Logixs_AI_workspace\\.video-candidates.json', JSON.stringify(out, null, 1)));
