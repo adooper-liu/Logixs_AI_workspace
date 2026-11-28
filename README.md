@@ -7,6 +7,7 @@
 | 目录 | 用途 | 版本管理 |
 |---|---|---|
 | `CrossBorderLogisticsSystem/` | 项目：跨境物流系统（`backend/` 目前为空壳，尚无代码） | 纳入 git |
+| `SupplyChainIntel/` | 项目：供应链情报引擎（模板+脚本入 git；活数据在 `D:\Logix_supply_chain\master·inbox·profiles`） | 纳入 git |
 | `ollama-tool/` | 项目：DSH 插件（Node.js ESM，为任意 DSH 会话提供 `ollama_chat` 本地模型工具） | 纳入 git |
 | `tools/` | Illustrator COM 桥接工具脚本（ai-bridge / ai / com-probe / keepalive） | 纳入 git |
 | `bridge/` | Illustrator 桥接运行时（requests / processed / results）；脚本与 `tools/` 重复 | 仅脚本入库，运行数据不入 |

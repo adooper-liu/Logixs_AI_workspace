@@ -1,0 +1,51 @@
+{
+  "data_root": "D:/Logix_supply_chain",
+  "domains": {
+    "suppliers": {
+      "label": "供应商",
+      "master_csv": "master/suppliers_current.csv",
+      "sqlite": "master/intel.sqlite",
+      "update_log": "master/update_log.md",
+      "diff_dir": "master/diffs",
+      "profiles_dir": "profiles",
+      "key": "供应商ID",
+      "natural_key": ["企业名称"],
+      "field_groups": {
+        "工商": ["统一社会信用代码", "法定代表人", "成立日期", "注册资本万元", "实缴资本万元", "企业规模", "人员规模", "参保人数", "参保年份", "资质标签", "行业分类", "风险等级", "省", "市", "地址"],
+        "业绩": ["主打品类", "在册款数", "爆品款数", "爆品率%", "退货率", "爆品明细", "层级"],
+        "联系": ["联系人", "联系人职务", "联系电话", "微信", "地址"],
+        "跟进": ["开发层级", "跟进状态", "首触日期", "寄样日期", "备注"],
+        "全量": []
+      },
+      "seed_sources": {
+        "联络清单": "采购联络清单.xlsx",
+        "分层表": "供应商商机修正版总表.xlsx",
+        "工商": "供应商工商信息整理.xlsx"
+      },
+      "baseline": { "hit_rate": 6.7, "return_rate": 1.04 }
+    },
+    "buyers": {
+      "label": "Buyer客户",
+      "master_csv": "master/buyers_current.csv",
+      "sqlite": "master/buyers_intel.sqlite",
+      "update_log": "master/buyers_update_log.md",
+      "diff_dir": "master/diffs",
+      "profiles_dir": "profiles_buyers",
+      "key": "客户ID",
+      "natural_key": ["公司名称"],
+      "field_groups": {
+        "联系": ["联系人", "电话主号", "电话全部", "手机", "传真", "地址", "业务员", "协同业务员"],
+        "分类": ["客户类型", "产品线", "需求标签", "对接最终客户", "状态"],
+        "备注": ["备注"],
+        "寄样": ["最近寄样日期", "寄样次数"]
+      },
+      "seed_sources": {
+        "主档": "Buyer客户主档_修复版.xlsx",
+        "补充": "Buyer客户主档_整理版.xlsx",
+        "分类": "Buyer客户分类画像_整理版.xlsx",
+        "寄样": "Buyer收件地址库_整理版.xlsx"
+      },
+      "baseline": {}
+    }
+  }
+}
