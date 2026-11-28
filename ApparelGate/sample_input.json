@@ -1,0 +1,17 @@
+{
+  "category": "男装",
+  "device": "激光开袋机",
+  "machine_price": 380000,
+  "vendor_months": 5,
+  "labor_saved": 6,
+  "defect_count": 2400,
+  "rework_count": 4000,
+  "weak_dims": 1,
+  "line_mode": "单品类专线",
+  "first_article_ok": "是",
+  "process_card_ok": "是",
+  "T1": "第二级",
+  "T3": "通过",
+  "T8": 0,
+  "T12": ""
+}
