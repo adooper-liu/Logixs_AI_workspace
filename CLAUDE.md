@@ -8,11 +8,14 @@
 - 项目统一放 `projects/` 下（每个项目一个一级子目录，PascalCase，如 `projects/CrossBorderLogisticsSystem`），项目内必须有 `README.md`，并同步更新根 `README.md` 的结构表。引擎项目 SupplyChainIntel、ApparelGate、ollama-tool 已于 2026-11-29 迁入。
 - 根目录禁止新增散文件：只允许一级目录、`README.md`、`CLAUDE.md` 与既有点开头工具文件（`.gitignore` / `.editorconfig` / `.gitattributes` / `.dsh-plugin-catalog.json` / `.video-*`）。新文件先归类再继续。
 
-## 归类规则
+## 归类规则（详细应用范围与写入规则见 docs/CONVENTIONS.md 第 1 节）
 
+- **项目隔离**：项目之间互不嵌套、互不写入；A 项目的脚本/文档/产物不得写进 B 项目。
+- **数据与代码分离**：活业务数据不入工作区（放各自数据根，如 `D:\Logix_supply_chain`）。
 - 手写源码 / 脚本 → 所在项目目录内；工作区级脚本 → `scripts/`；工作区级文档与规范 → `docs/`。
-- 一次性运行产物、抓包、备份 → `archive/`（不入 git，超过 30 天无引用可删）。
-- 运行日志、诊断报告、基准结果等机器输出 → `logs/`（不入 git）。
+- 一次性运行产物、抓包、备份 → `archive/`（带 `_YYYYMMDD` 日期后缀，不入 git，超过 30 天无引用可删）。
+- 运行日志、诊断报告、基准结果等机器输出 → `logs/`（不入 git）；缓存（`__pycache__`/`node_modules`）不入 git。
+- `bridge/` 是 Illustrator 桥接运行时，由机器自动写入，人工勿放文件。
 - 根目录点开头的隐藏工具文件由 DSH 与插件管理，保留原位，勿移动或改动。
 
 ## Git
