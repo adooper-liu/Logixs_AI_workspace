@@ -29,7 +29,7 @@ SupplyChainIntel/（引擎，本目录，入 git）        D:\Logix_supply_chain
 ## 日常操作
 
 ```bash
-cd D:\Logixs_AI_workspace\SupplyChainIntel
+cd D:\Logixs_AI_workspace\projects\SupplyChainIntel
 
 # 种子重建（源 Excel 更新后，幂等覆盖）
 python scripts/seed_from_xlsx.py

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(r"D:\Logixs_AI_workspace\SupplyChainIntel")
+ROOT = Path(r"D:\Logixs_AI_workspace\projects\SupplyChainIntel")
 DATA = Path(r"D:\Logix_supply_chain")
 MASTER_DIR = DATA / "master"
 MASTER_CSV = MASTER_DIR / "suppliers_current.csv"

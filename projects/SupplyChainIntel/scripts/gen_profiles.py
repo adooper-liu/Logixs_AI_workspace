@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(r"D:\Logixs_AI_workspace\SupplyChainIntel")
+ROOT = Path(r"D:\Logixs_AI_workspace\projects\SupplyChainIntel")
 DATA = Path(r"D:\Logix_supply_chain")
 MASTER_CSV = DATA / "master" / "suppliers_current.csv"
 DB_PATH = DATA / "master" / "intel.sqlite"

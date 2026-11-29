@@ -18,7 +18,7 @@ INDEX_MD = WORKSPACE / "docs" / "项目总索引.md"
 
 # 注册清单：(项目根路径, 备注或 None)。None 时自动探测 00_目录解读.md / README.md
 REGISTRY = [
-    (r"D:\Logixs_AI_workspace", "多项目 AI 工作区（本仓库）：引擎 SupplyChainIntel 在此，规范 docs/CONVENTIONS.md"),
+    (r"D:\Logixs_AI_workspace", "多项目 AI 工作区（本仓库）：项目统一在 projects\\ 下（SupplyChainIntel / ApparelGate / ollama-tool 等），规范 docs/CONVENTIONS.md"),
     (r"D:\Logix_supply_chain", None),
     (r"D:\Logix_apparel", None),
     (r"D:\Logixs", None),

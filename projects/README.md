@@ -1,6 +1,6 @@
 # projects 目录约定
 
-> 根目录放**基础设施**（scripts / tools / logs / work 等）；**新项目一律放在 `projects\<项目名>\` 下**（2026-11-29 起，见根 CLAUDE.md / CONVENTIONS.md），清理、归档、交接时不会和工具目录混在一起。
+> 根目录放**基础设施**（scripts / tools / logs / work 等）；**所有项目一律放在 `projects\<项目名>\` 下**（2026-11-29 起含引擎项目，见根 CLAUDE.md / CONVENTIONS.md），清理、归档、交接时不会和工具目录混在一起。
 
 ---
 
@@ -35,6 +35,9 @@ D:\Logixs_AI_workspace\
 | 项目 | 目录 | 状态 |
 |---|---|---|
 | Minitab 能力建设与推广（C 方案） | `projects\Minitab教学项目\` | 进行中：课程 7 模块完成、模板 12/12、试点待启动 |
+| SupplyChainIntel 供应链情报引擎 | `projects\SupplyChainIntel\` | 运行中：双域主档/采集闭环/预警/查询 skill（活数据在 `D:\Logix_supply_chain`） |
+| ApparelGate 工艺体系判定引擎 | `projects\ApparelGate\` | 运行中：R1-R11/W1-W14/Gate-3 代码化，7 用例自检全过（填数入口在 `D:\Logix_apparel`） |
+| ollama-tool（DSH 插件） | `projects\ollama-tool\` | 运行中：pnpm link 进 DSH desktop profile，提供 `ollama_chat` 本地模型工具 |
 
 ## 4. 新增项目怎么做
 

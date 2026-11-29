@@ -15,7 +15,7 @@ ALLOWED_ROOT_FILES = {"README.md", "CLAUDE.md"}
 ALLOWED_ROOT_DOT = {".git", ".gitignore", ".editorconfig", ".gitattributes",
                     ".dsh-acl", ".dsh-plugin-catalog.json", ".video-candidates.json",
                     ".video-plugins.mjs", ".video-rank.mjs"}
-ALLOWED_ROOT_DIRS = {"SupplyChainIntel", "ApparelGate", "ollama-tool", "tools", "bridge", "work", "logs",
+ALLOWED_ROOT_DIRS = {"tools", "bridge", "work", "logs",
                      "scripts", "docs", "archive", "projects"}
 
 issues = []

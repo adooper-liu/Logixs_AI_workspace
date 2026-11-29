@@ -1,5 +1,5 @@
 // 离线验证插件：捕获注册的工具定义，然后真实调用一次
-const mod = await import('file:///D:/Logix%20_aii/ollama-tool/index.js');
+const mod = await import('file:///D:/Logixs_AI_workspace/projects/ollama-tool/index.js');
 
 console.log('exports:', Object.keys(mod).join(','));
 console.log('name:', mod.name, '| inject:', JSON.stringify(mod.inject));

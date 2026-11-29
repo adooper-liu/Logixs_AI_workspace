@@ -6,10 +6,7 @@
 
 | 目录 | 用途 | 版本管理 |
 |---|---|---|
-| `SupplyChainIntel/` | 项目：供应链情报引擎（模板+脚本入 git；活数据在 `D:\Logix_supply_chain\master·inbox·profiles`） | 纳入 git |
-| `ApparelGate/` | 项目：服装厂工艺体系判定引擎（R1-R11红线/W1-W14立库判据/Gate-3 代码化；Excel 仍为填数入口，详见其 README） | 纳入 git |
-| `projects/` | 项目交付物归集区：**新项目一律在此建子目录**（现有：Minitab教学项目），约定见 [projects/README.md](projects/README.md) | 纳入 git |
-| `ollama-tool/` | 项目：DSH 插件（Node.js ESM，为任意 DSH 会话提供 `ollama_chat` 本地模型工具） | 纳入 git |
+| `projects/` | 项目归集区：**所有项目统一在此建子目录**（SupplyChainIntel、ApparelGate、ollama-tool、Minitab教学项目），约定见 [projects/README.md](projects/README.md) | 纳入 git |
 | `tools/` | Illustrator COM 桥接工具脚本（ai-bridge / ai / com-probe / keepalive） | 纳入 git |
 | `bridge/` | Illustrator 桥接运行时（requests / processed / results / heartbeat） | 不入 git（运行数据） |
 | `work/` | Illustrator JSX 脚本工作区（logo / 探针 / 测试脚本） | 脚本入库，产物不入 |
