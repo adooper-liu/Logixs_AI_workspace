@@ -4,8 +4,8 @@
 
 ## 1. 目录规范
 
-- 根目录 = 工作区。每个一级目录是一个独立项目或功能区，项目之间互不嵌套。
-- **新项目**：直接在根目录新建一级目录，并同步更新根 `README.md` 的结构表。
+- 根目录 = 工作区。每个一级目录是一个独立项目或功能区，项目之间互不嵌套；既有项目（如 `SupplyChainIntel/`、`ApparelGate/`）保留原位。
+- **新项目**：统一放 `projects/<项目名>/` 下，并同步更新根 `README.md` 的结构表；项目内结构与路径基准见 `projects/README.md`。
 - 归类规则：
   - 手写源码 / 脚本 → 所在项目目录内；工作区级脚本 → `scripts/`
   - 一次性运行产物、抓包、备份 → `archive/`（可随时清理，不入 git）
@@ -17,7 +17,7 @@
 
 | 对象 | 规则 | 示例 |
 |---|---|---|
-| 项目目录 | PascalCase | `CrossBorderLogisticsSystem` |
+| 项目目录 | PascalCase，统一放 `projects/` 下 | `projects/CrossBorderLogisticsSystem` |
 | 功能区目录 | 小写单词 | `logs`、`scripts`、`archive` |
 | Python 文件 | snake_case | `bench_ollama.py` |
 | JS/TS 文件 | 新文件优先 kebab-case；存量 snake_case 不强制迁移 | `validate-dsh-config.mjs` |

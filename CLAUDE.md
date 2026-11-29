@@ -5,7 +5,7 @@
 ## 目录规则
 
 - 根目录 = 工作区，每个一级目录是一个独立项目或功能区，项目之间互不嵌套。
-- 新项目：根目录新建一级目录（PascalCase，如 `CrossBorderLogisticsSystem`），项目内必须有 `README.md`，并同步更新根 `README.md` 的结构表。
+- 新项目：统一在 `projects/` 下新建一级子目录（PascalCase，如 `projects/CrossBorderLogisticsSystem`），项目内必须有 `README.md`，并同步更新根 `README.md` 的结构表。既有项目（SupplyChainIntel、ApparelGate 等）保留根目录原位。
 - 根目录禁止新增散文件：只允许一级目录、`README.md`、`CLAUDE.md` 与既有点开头工具文件（`.gitignore` / `.editorconfig` / `.gitattributes` / `.dsh-plugin-catalog.json` / `.video-*`）。新文件先归类再继续。
 
 ## 归类规则
