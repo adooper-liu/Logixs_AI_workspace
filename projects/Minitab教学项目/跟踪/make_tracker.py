@@ -1,17 +1,18 @@
 # 生成项目跟踪表（xlsx）
-import subprocess, sys
+import subprocess
+import sys
+
 try:
     from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
 except ImportError:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'])
     from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
 
 from pathlib import Path
-from datetime import date
 
 OUT = Path(r'D:\Logixs_AI_workspace\projects\Minitab教学项目\跟踪\项目跟踪表.xlsx')
 OUT.parent.mkdir(parents=True, exist_ok=True)

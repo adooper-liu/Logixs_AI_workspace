@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 元宝情报流水线 · 结构化入库器
 用法：
@@ -35,7 +34,8 @@ def save_rows(rows):
 
 
 def next_id(rows):
-    nums = [int(r["ID"][2:]) for r in rows if r.get("ID", "").startswith("YB-") and r["ID"][2:].isdigit()]
+    nums = [int(r["ID"][2:]) for r in rows
+            if r.get("ID", "").startswith("YB-") and r["ID"][2:].isdigit()]
     return f"YB-{(max(nums) if nums else 0) + 1:04d}"
 
 
@@ -56,7 +56,7 @@ def add(items):
     rows = load_rows()
     added, problems = [], []
     for it in items:
-        row = {k: "" for k in FIELDS}
+        row = dict.fromkeys(FIELDS, "")
         row.update({k: str(it.get(k, "")) for k in FIELDS if it.get(k)})
         row["ID"] = next_id(rows)
         row.setdefault("采集日期", date.today().isoformat())
@@ -70,7 +70,8 @@ def add(items):
         save_rows(rows)
     print(f"✅ 入库 {len(added)} 条；问题 {len(problems)} 条")
     for r in added:
-        print(f"   {r['ID']} [{r['证据等级']}] {r['企业']}｜{r['类别']}｜{r['时间口径']}｜{r['事件'][:40]}")
+        print(f"   {r['ID']} [{r['证据等级']}] {r['企业']}｜{r['类别']}"
+              f"｜{r['时间口径']}｜{r['事件'][:40]}")
     for p in problems:
         print(f"   ⚠ 未入库：{p['errors']} ← {str(p['item'])[:60]}")
     return added
@@ -94,7 +95,8 @@ def list_by(company):
     rows = [r for r in load_rows() if company in r.get("企业", "")]
     print(f"「{company}」相关 {len(rows)} 条：")
     for r in rows:
-        print(f"  {r['ID']} [{r['证据等级']}] {r['时间口径']} {r['类别']}｜{r['事件'][:50]}  来源:{r['来源']}")
+        print(f"  {r['ID']} [{r['证据等级']}] {r['时间口径']} {r['类别']}"
+              f"｜{r['事件'][:50]}  来源:{r['来源']}")
 
 
 if __name__ == "__main__":

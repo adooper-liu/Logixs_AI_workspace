@@ -1,0 +1,60 @@
+[project]
+name = "logixs-ai-workspace"
+version = "1.0.0"
+description = "多项目 AI 工作区：ruff 代码质量门禁的单点配置（覆盖全部子项目的 Python 代码）"
+requires-python = ">=3.13"
+
+# ── ruff 代码质量门禁 ────────────────────────────────────────────
+# 规则语义与阈值见 docs/CONVENTIONS.md 第 8 节。
+# per-file-ignores 是「债务登记簿」：只允许存量条目，新增代码不得添加豁免。
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [
+    "archive", "logs", "bridge", "work",   # 非代码 / 不入库目录
+    "**/*.mjs", "**/*.js", "**/*.jsx",     # ruff 只管 Python；JS 由 node --check 门禁
+]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle 错误 + pyflakes（真错误优先）
+    "I",             # import 排序
+    "B",             # flake8-bugbear（常见 bug 模式）
+    "UP",            # pyupgrade（现代语法）
+    "SIM",           # flake8-simplify
+    "C4",            # flake8-comprehensions
+    "RUF",           # ruff 专属
+    "BLE",           # 禁裸 except（必须显式声明捕获意图）
+    "PIE",           # 多余构造
+    "C901",          # 函数复杂度 ≤ 15
+    "PLR0912",       # 函数分支数 ≤ 15
+    "PLR0915",       # 函数语句数 ≤ 60
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",   # 中文注释/字符串里的全角标点误报（中文工作区）
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-branches = 15
+max-statements = 60
+
+[tool.ruff.lint.per-file-ignores]
+# ── 债务登记簿（2026-11-29 首次登记，只减不增）──────────────────
+# SupplyChainIntel：CLI main 承担参数解析+域路由+合并编排，待拆分为模块
+"projects/SupplyChainIntel/scripts/*.py" = ["C901", "PLR0912", "PLR0915"]
+# ApparelGate：eval_redlines 是 11 条红线的逐条判定，待改表驱动
+"projects/ApparelGate/engine.py" = ["C901", "PLR0912"]
+# Minitab 生成器：一次性留档脚本（产物已入库），仅保留真错误检查
+"projects/Minitab教学项目/**/*.py" = [
+    "BLE", "UP031", "C408", "SIM", "PLR0915",
+    "E501", "E701", "E702", "E741", "RUF005", "B905",
+]
+# ollama 基准脚本：网络容错 except + printf 打印风格属故意设计
+"scripts/bench_ollama*.py" = ["BLE", "UP031"]
+
+[tool.ruff.format]
+quote-style = "double"

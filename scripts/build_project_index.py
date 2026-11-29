@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 项目总索引生成器：汇总所有已登记项目根的解读状态 → docs/项目总索引.md
 
@@ -18,7 +17,9 @@ INDEX_MD = WORKSPACE / "docs" / "项目总索引.md"
 
 # 注册清单：(项目根路径, 备注或 None)。None 时自动探测 00_目录解读.md / README.md
 REGISTRY = [
-    (r"D:\Logixs_AI_workspace", "多项目 AI 工作区（本仓库）：项目统一在 projects\\ 下（SupplyChainIntel / ApparelGate / ollama-tool 等），规范 docs/CONVENTIONS.md"),
+    (r"D:\Logixs_AI_workspace",
+     "多项目 AI 工作区（本仓库）：项目统一在 projects\\ 下（SupplyChainIntel / ApparelGate / "
+     "ollama-tool 等），规范 docs/CONVENTIONS.md"),
     (r"D:\Logix_supply_chain", None),
     (r"D:\Logix_apparel", None),
     (r"D:\Logixs", None),
@@ -49,16 +50,15 @@ def extract_positioning(md_path: Path) -> str:
         lines = md_path.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         return "（无法读取）"
-    for i, l in enumerate(lines):
-        s = l.strip()
-        if s.startswith("## 一句话定位") or s.startswith("# 一句话定位"):
-            for l2 in lines[i + 1:i + 6]:
-                t = l2.strip().lstrip("> ").strip()
+    for i, line in enumerate(lines):
+        if line.strip().startswith(("## 一句话定位", "# 一句话定位")):
+            for follow in lines[i + 1:i + 6]:
+                t = follow.strip().lstrip("> ").strip()
                 if t:
                     return t[:140]
-    for l in lines:
-        if l.startswith("# ") and len(l.strip()) > 2:
-            return l[2:].strip()[:140]
+    for line in lines:
+        if line.startswith("# ") and len(line.strip()) > 2:
+            return line[2:].strip()[:140]
     return "（未提取定位）"
 
 
@@ -66,9 +66,9 @@ def readme_title(root: Path) -> str:
     for name in ("README.md", "readme.md", "Readme.md"):
         p = root / name
         if p.exists():
-            for l in p.read_text(encoding="utf-8", errors="replace").splitlines():
-                if l.startswith("# ") and len(l.strip()) > 2:
-                    return l[2:].strip()[:140]
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("# ") and len(line.strip()) > 2:
+                    return line[2:].strip()[:140]
     return ""
 
 
@@ -89,7 +89,7 @@ def build_row(i: int, path_str: str, note: str | None) -> tuple[str, str, str, s
     else:
         title = readme_title(root)
         status = "❌ 未解读" if title else "❌ 未解读（无 README）"
-        entry = f"README.md（仅标题）" if title else "—"
+        entry = "README.md（仅标题）" if title else "—"
         pos = title or "（待解读）"
     return (str(i), path_str, status, f"{entry}｜{pos}" if entry != "—" else pos)
 
@@ -105,8 +105,12 @@ def main():
     lines = [
         "# 项目总索引 · 解读只做一次",
         "",
-        f"> 由 `scripts/build_project_index.py` 自动生成（最后生成 {date.today().isoformat()}；已解读 {n_done}/{len(rows)}）。",
-        "> **约定**：每个目录只做一次全量解读，结果固化为目录根下 `00_目录解读.md`（含「一句话定位」章节）；",
+        f"> 由 `scripts/build_project_index.py` 自动生成（最后生成 {date.today().isoformat()}；"
+        f"已解读 {n_done}/{len(rows)}）。",
+        (
+            "> **约定**：每个目录只做一次全量解读，"
+            "结果固化为目录根下 `00_目录解读.md`（含「一句话定位」章节）；"
+        ),
         "> 之后任何会话先查本索引，读对应解读文件即可，**不要重新解析原始文件**。",
         "",
         "## 登记表",
@@ -115,7 +119,8 @@ def main():
         "|---|---|---|---|---|",
     ]
     for r in rows:
-        entry, pos = (r[3].split("｜", 1) + [""])[:2] if "｜" in r[3] else (r[3], "")
+        parts = [*r[3].split("｜", 1), ""]
+        entry, pos = parts[:2] if "｜" in r[3] else (r[3], "")
         lines.append(f"| {r[0]} | {r[1]} | {r[2]} | {entry} | {pos} |")
 
     lines += [

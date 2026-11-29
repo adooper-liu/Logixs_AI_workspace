@@ -1,7 +1,8 @@
 # 用练习包数据填充三份模板，生成“示例”版本，并核算预期值
-import pandas as pd, math
-from openpyxl import load_workbook
 from pathlib import Path
+
+import pandas as pd
+from openpyxl import load_workbook
 
 ROOT = Path(r'D:\Logixs_AI_workspace\projects\Minitab教学项目\推广\模板')
 DATA = Path(r'D:\Logixs_AI_workspace\projects\Minitab教学项目\练习包\data')

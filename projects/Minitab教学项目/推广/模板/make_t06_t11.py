@@ -1,20 +1,22 @@
 # 生成 T06 8D 证据链 + T11 质量看板（含示例）
-import subprocess, sys
+import subprocess
+import sys
+
 try:
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.chart import LineChart, Reference
     from openpyxl.formatting.rule import CellIsRule, FormulaRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
-    from openpyxl.chart import LineChart, BarChart, Reference
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'])
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.chart import LineChart, Reference
     from openpyxl.formatting.rule import CellIsRule, FormulaRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
-    from openpyxl.chart import LineChart, BarChart, Reference
+    from openpyxl.worksheet.datavalidation import DataValidation
 
 from pathlib import Path
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 SupplyChainIntel · Buyer 域种子灌入
 从 Buyer 四件套构建客户主档 master/buyers_current.csv + buyers_intel.sqlite。
@@ -24,12 +23,13 @@ MASTER_CSV = MASTER_DIR / "buyers_current.csv"
 DB_PATH = MASTER_DIR / "buyers_intel.sqlite"
 DRY = "--dry" in sys.argv
 
-SYS_COLS = ["联系_来源", "联系_更新日期", "分类_来源", "分类_更新日期",
-            "备注_来源", "备注_更新日期", "寄样_来源", "寄样_更新日期", "最近更新"]
-COLS = ["客户ID", "公司名称", "联系人", "电话主号", "电话全部", "手机", "传真",
-        "地址", "业务员", "协同业务员",
-        "客户类型", "产品线", "需求标签", "对接最终客户", "状态",
-        "备注", "最近寄样日期", "寄样次数"] + SYS_COLS
+SYS_COLS = ["联系_来源", "联系_更新日期", "分类_来源", "分类_更新日期", "备注_来源",
+    "备注_更新日期", "寄样_来源", "寄样_更新日期", "最近更新"]
+COLS = [
+    "客户ID", "公司名称", "联系人", "电话主号", "电话全部", "手机", "传真", "地址",
+    "业务员", "协同业务员", "客户类型", "产品线", "需求标签", "对接最终客户", "状态",
+    "备注", "最近寄样日期", "寄样次数", *SYS_COLS,
+]
 
 
 def norm(s):
@@ -39,8 +39,8 @@ def norm(s):
     return s.replace("（", "(").replace("）", ")")
 
 
-def main():
-    # ── 1) 主档骨架：修复版（16,781 行，含清洗后电话/地址/业务员）──
+def load_skeleton() -> "pd.DataFrame":
+    """1) 主档骨架：修复版（16,781 行，含清洗后电话/地址/业务员）。"""
     fx = pd.read_excel(DATA / "Buyer客户主档_修复版.xlsx", "客户主档_修复版", dtype=str)
     df = pd.DataFrame(index=fx.index, columns=COLS)
     df["客户ID"] = fx["客户ID"]
@@ -51,17 +51,20 @@ def main():
     df["地址"] = fx["地址"].fillna("")
     df["业务员"] = fx["业务员"].fillna("")
     df["备注"] = fx["备注"].fillna("")
+    return df
 
-    # ── 2) 整理版补充：手机/传真/需求标签/状态/协同业务员（同客户ID优先，公司名兜底）──
+
+def merge_extra(df: "pd.DataFrame") -> None:
+    """2) 整理版补充：手机/传真/需求标签/状态/协同业务员（同客户ID优先，公司名兜底）。"""
     t = pd.read_excel(DATA / "Buyer客户主档_整理版.xlsx", "客户主档", dtype=str)
     t = t[t["客户ID"] != "FClientID"]  # 剔除字段名行
     t["公司名称"] = t["公司名称"].fillna("")
     # 建索引：客户ID -> 主档行号；公司名归一化 -> 主档行号
     cid_idx = {}
-    for i, cid in zip(df.index, df["客户ID"]):
+    for i, cid in zip(df.index, df["客户ID"], strict=False):
         cid_idx.setdefault(str(cid), i)
     name_idx = {}
-    for i, n in zip(df.index, df["公司名称"]):
+    for i, n in zip(df.index, df["公司名称"], strict=False):
         if n:
             name_idx.setdefault(norm(n), i)
 
@@ -74,10 +77,13 @@ def main():
         for src, dst in [("手机", "手机"), ("传真", "传真"), ("需求标签", "需求标签"),
                          ("状态", "状态"), ("协同业务员", "协同业务员"), ("地址", "地址")]:
             v = r.get(src)
-            if pd.notna(v) and str(v).strip() and (pd.isna(df.at[i, dst]) or not str(df.at[i, dst]).strip()):
+            cur = str(df.at[i, dst]).strip()
+            if pd.notna(v) and str(v).strip() and (pd.isna(df.at[i, dst]) or not cur):
                 df.at[i, dst] = str(v).strip()
 
-    # ── 3) 分类明细：客户类型/产品线/对接最终客户（按公司名匹配，907 家）──
+
+def merge_classification(df: "pd.DataFrame") -> int:
+    """3) 分类明细：客户类型/产品线/对接最终客户（按公司名匹配，907 家）。返回匹配数。"""
     c = pd.read_excel(DATA / "Buyer客户分类画像_整理版.xlsx", "分类客户明细", dtype=str)
     c = c[c["公司名称"].fillna("") != "总计"]
     c_idx = {}
@@ -92,8 +98,11 @@ def main():
             df.at[i, "产品线"] = r.get("产品线", "") or ""
             df.at[i, "对接最终客户"] = r.get("对接最终客户", "") or ""
             matched_cls += 1
+    return matched_cls
 
-    # ── 4) 寄样统计：收件明细按收件单位聚合（名称互含匹配）──
+
+def merge_samples(df: "pd.DataFrame") -> int:
+    """4) 寄样统计：收件明细按收件单位聚合（名称互含匹配）。返回匹配数。"""
     a = pd.read_excel(DATA / "Buyer收件地址库_整理版.xlsx", "收件明细", dtype=str)
     a["收件单位"] = a["收件单位"].fillna("")
     agg = a.groupby("收件单位").agg(寄样次数=("记录ID", "count"),
@@ -119,7 +128,11 @@ def main():
             df.at[i, "寄样次数"] = str(hit[1])
             df.at[i, "最近寄样日期"] = str(hit[2])
             matched_snd += 1
+    return matched_snd
 
+
+def stamp_sources(df: "pd.DataFrame") -> None:
+    """5) 盖来源与更新日期列。"""
     today = pd.Timestamp.now().strftime("%Y-%m-%d")
     df["联系_来源"] = "Buyer客户主档_修复版+整理版"
     df["联系_更新日期"] = today
@@ -130,15 +143,11 @@ def main():
     df["寄样_来源"] = "Buyer收件地址库_整理版"
     df["寄样_更新日期"] = today
     df["最近更新"] = today
-    df = df.fillna("")
+    df.fillna("", inplace=True)
 
-    print(f"Buyer 主档 {len(df)} 行 ｜ 分类匹配 {matched_cls} ｜ 寄样匹配 {matched_snd}")
-    print(f"  状态分布：{df['状态'].value_counts().head(6).to_dict()}")
-    print(f"  客户类型TOP：{df['客户类型'].value_counts().head(5).to_dict()}")
-    if DRY:
-        print("（--dry：未写盘）")
-        return
 
+def write_master(df: "pd.DataFrame") -> None:
+    """6) 写主档 CSV + 重建 sqlite（buyers 镜像表 + history）。"""
     MASTER_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(MASTER_CSV, index=False, encoding="utf-8-sig")
     if DB_PATH.exists():
@@ -153,6 +162,22 @@ def main():
         field TEXT, old TEXT, new TEXT)""")
     con.commit()
     con.close()
+
+
+def main():
+    df = load_skeleton()
+    merge_extra(df)
+    matched_cls = merge_classification(df)
+    matched_snd = merge_samples(df)
+    stamp_sources(df)
+
+    print(f"Buyer 主档 {len(df)} 行 ｜ 分类匹配 {matched_cls} ｜ 寄样匹配 {matched_snd}")
+    print(f"  状态分布：{df['状态'].value_counts().head(6).to_dict()}")
+    print(f"  客户类型TOP：{df['客户类型'].value_counts().head(5).to_dict()}")
+    if DRY:
+        print("（--dry：未写盘）")
+        return
+    write_master(df)
     print(f"已写 {MASTER_CSV} 与 {DB_PATH}")
 
 

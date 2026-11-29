@@ -1,12 +1,11 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """
 Ollama 补充基准：thinking 开关 / 并发吞吐 / embedding 性能
 """
 import json
-import time
 import sys
 import threading
+import time
 import urllib.request
 
 HOST = "http://localhost:11434"
@@ -48,7 +47,7 @@ def test_thinking_off(model):
         try:
             t0 = time.time()
             res = post("/api/chat", payload)
-            wall = time.time() - t0
+            time.time() - t0
             tps, ec = tps_of(res)
             msg = res.get("message", {}) or {}
             c = len(msg.get("content", "") or "")

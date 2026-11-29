@@ -39,6 +39,8 @@ projects\<项目名>\
 | SupplyChainIntel 供应链情报引擎 | `projects\SupplyChainIntel\` | 运行中：双域主档/采集闭环/预警/查询 skill（活数据在 `D:\Logix_supply_chain`） |
 | ApparelGate 工艺体系判定引擎 | `projects\ApparelGate\` | 运行中：R1-R11/W1-W14/Gate-3 代码化，7 用例自检全过（填数入口在 `D:\Logix_apparel`） |
 | ollama-tool（DSH 插件） | `projects\ollama-tool\` | 运行中：pnpm link 进 DSH desktop profile，提供 `ollama_chat` 本地模型工具 |
+| XuehuaMelodyVideo 旋律线页动态视频 | `projects\XuehuaMelodyVideo\` | 已交付：MP4 动态版 + 校准表成片已交客户（客户：媛） |
+| MelodyLineVideoTool 旋律线视频通用工具 | `projects\MelodyLineVideoTool\` | 运行中：读谱 99/99、对位贴合率 91.92%、端到端出 MP4 已跑通 |
 
 ## 4. 新增项目怎么做
 

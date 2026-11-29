@@ -2,20 +2,22 @@
 # T01 数据采集表：含数据校验、自动判定、汇总统计
 # T02 MSA 报告：GR&R 数据表 + 结果判定 + 报告页
 # T04 能力报告：25 子组数据 + 自动算 Cp/Cpk/Pp/Ppk/PPM + 报告页
-import subprocess, sys
+import subprocess
+import sys
+
 try:
-    from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
-    from openpyxl.formatting.rule import FormulaRule, CellIsRule
+    from openpyxl import Workbook
+    from openpyxl.formatting.rule import CellIsRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'])
-    from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
-    from openpyxl.formatting.rule import FormulaRule, CellIsRule
+    from openpyxl import Workbook
+    from openpyxl.formatting.rule import CellIsRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 
 from pathlib import Path
 

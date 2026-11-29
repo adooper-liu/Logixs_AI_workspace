@@ -1,13 +1,12 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """
 Ollama 性能基准测试（正确口径版）
 核心指标：tokens/s = eval_count / eval_duration（官方 API 返回值）
 不依赖字符数，对中文/thinking 模型均准确。
 """
 import json
-import time
 import sys
+import time
 import urllib.request
 
 HOST = "http://localhost:11434"

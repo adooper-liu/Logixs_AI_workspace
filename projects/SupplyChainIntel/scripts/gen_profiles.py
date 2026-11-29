@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 SupplyChainIntel · 简报生成脚本
 从 master/suppliers_current.csv 按模板生成一司一档简报 → profiles/
@@ -11,7 +10,6 @@ SupplyChainIntel · 简报生成脚本
   python gen_profiles.py --tier S --baseline-hit 8.0   # 临时基线（默认 6.7）
 """
 import argparse
-import shutil
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -38,6 +36,12 @@ def hist_count(con, sid):
         return con.execute("SELECT COUNT(*) FROM history WHERE supplier_id=?", (sid,)).fetchone()[0]
     except sqlite3.OperationalError:
         return 0
+
+
+def profile_filename(row) -> str:
+    """一司一档文件名：SL-ID_企业名（截 20 字符，斜杠与全角括号归一）。"""
+    name = row['企业名称'][:20].replace('/', '_').replace('（', '(').replace('）', ')')
+    return f"{row['供应商ID']}_{name}.md"
 
 
 def fill(row, baseline_hit):
@@ -73,8 +77,10 @@ def render(tpl_text, ctx):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tier"); ap.add_argument("--devtier")
-    ap.add_argument("--id"); ap.add_argument("--all", action="store_true")
+    ap.add_argument("--tier")
+    ap.add_argument("--devtier")
+    ap.add_argument("--id")
+    ap.add_argument("--all", action="store_true")
     ap.add_argument("--baseline-hit", type=float, default=None)
     ap.add_argument("--show", action="store_true", help="打印而非写盘")
     a = ap.parse_args()
@@ -85,7 +91,8 @@ def main():
     baseline = a.baseline_hit
     if baseline is None:
         import json
-        baseline = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["domains"]["suppliers"]["baseline"]["hit_rate"]
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        baseline = cfg["domains"]["suppliers"]["baseline"]["hit_rate"]
 
     sel = df
     if a.id:
@@ -107,18 +114,25 @@ def main():
         tier = (row["层级"][:1] or "X").upper()
         d = PROFILES / tier
         d.mkdir(parents=True, exist_ok=True)
-        path = d / f"{row['供应商ID']}_{row['企业名称'][:20].replace('/', '_').replace('（','(').replace('）',')')}.md"
+        path = d / profile_filename(row)
         path.write_text(render(tpl_text, fill(row, baseline)), encoding="utf-8")
         count += 1
 
     # 索引
-    index = ["# 一司一档简报索引\n", "| ID | 企业 | 层级 | 开发层级 | 简报 | 变更次数 |", "|---|---|---|---|---|---|"]
+    index = [
+        "# 一司一档简报索引\n",
+        "| ID | 企业 | 层级 | 开发层级 | 简报 | 变更次数 |",
+        "|---|---|---|---|---|---|",
+    ]
     for _, row in df.iterrows():
         tier = (row["层级"][:1] or "X").upper()
-        p = PROFILES / tier / f"{row['供应商ID']}_{row['企业名称'][:20].replace('/', '_').replace('（','(').replace('）',')')}.md"
+        p = PROFILES / tier / profile_filename(row)
         if p.exists():
             link = str(p.relative_to(PROFILES)).replace("\\", "/")
-            index.append(f"| {row['供应商ID']} | {row['企业名称'][:24]} | {row['层级']} | {row['开发层级']} | [{link}]({link}) | {hist_count(con, row['供应商ID'])} |")
+            hist = hist_count(con, row['供应商ID'])
+            index.append(
+                f"| {row['供应商ID']} | {row['企业名称'][:24]} | {row['层级']} "
+                f"| {row['开发层级']} | [{link}]({link}) | {hist} |")
     (PROFILES / "_index.md").write_text("\n".join(index), encoding="utf-8")
     con.close()
     print(f"✅ 生成 {count} 份简报 → {PROFILES}（索引 _index.md）")

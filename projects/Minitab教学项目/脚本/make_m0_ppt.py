@@ -1,12 +1,13 @@
 # 生成 M0 APQP 启动会 PPT（8 页，16:9）
 from pathlib import Path
+
 from lxml import etree
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
+from pptx.util import Inches, Pt
 
 OUT = Path(r'D:\Logixs_AI_workspace\projects\Minitab教学项目\课程\M0-APQP-启动会.pptx')
 

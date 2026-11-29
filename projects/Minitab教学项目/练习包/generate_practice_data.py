@@ -1,7 +1,9 @@
 # 生成汽车零部件供应商练习数据（模拟真实问题）
 # 输出：data/*.csv + answer_key.json
-import json, math
+import json
+import math
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 

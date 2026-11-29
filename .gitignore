@@ -9,6 +9,11 @@ logs/
 work/*.txt
 work/**/*.png
 
+# ===== 项目运行产物（交付型项目）=====
+# 交付物（mp4/csv）与中间产物体积大，不入 git；需要时从项目目录直接取
+projects/*/产出/
+projects/*/素材/
+
 # ===== Illustrator 桥接运行时 =====
 bridge/requests/
 bridge/processed/

@@ -72,9 +72,45 @@
 - 每个项目必须有自己的 `README.md`：用途、运行方式、依赖、入口命令。
 - Node 项目：`package.json` 声明 `"private": true`，锁文件入库，`node_modules` 不入库。
 - Python 脚本：使用 venv / conda 环境，环境目录不入库。
-- 脚本内的绝对路径常量集中在文件头部声明，便于工作区整体迁移（当前已知 `D:\Logix _aii` 旧路径残留，见根 README）。
+- 脚本内的绝对路径常量集中在文件头部声明，便于工作区整体迁移。
 
 ## 7. 编辑器与环境
 
 - 全部文本文件使用 UTF-8；`.editorconfig` 统一缩进与换行（YAML/JSON/JS 2 空格，Python/PowerShell 4 空格）。
 - 仓库内文本统一 LF 存储（`.gitattributes` `* text=auto`）；`.ps1`/`.bat` 固定 CRLF；Windows 检出通过 `core.autocrlf=true` 自动转换。
+
+## 8. 代码质量门禁（2026-11-29 起，提交即强制执行）
+
+**目标：技术债与垃圾不积累——新代码一落地就被检查，不合格进不了库。**
+
+### 8.1 门禁构成（三层）
+
+| 层 | 工具 | 触发时机 | 检查内容 |
+|---|---|---|---|
+| 配置单点 | `pyproject.toml`（ruff） | — | lint 规则、复杂度阈值、行宽 100、债务登记簿 |
+| 提交钩子 | `.pre-commit-config.yaml` | 每次 `git commit` | ruff lint+autofix、大文件>500KB、合并冲突标记、行数/函数长度/密钥/JS 语法（`scripts/check_code_quality.py`） |
+| 手动全量 | `pre-commit run --all-files`；`python scripts/check_code_quality.py`；`python scripts/workspace_hygiene.py` | 随时/收尾 | 同上，覆盖全仓 |
+
+安装钩子（一次性）：`pip install pre-commit && pre-commit install`
+
+### 8.2 硬性阈值
+
+- **单文件 ≤ 500 行**（代码文件；超限拆分为多模块，存量最大 327 行）
+- **单函数 ≤ 100 行**（Python AST 物理行；超过拆逻辑块/抽函数）
+- **圈复杂度 ≤ 15**、**分支 ≤ 15**、**语句 ≤ 60**（ruff C901/PLR0912/PLR0915）
+- **行宽 ≤ 100 字符**（中文字符导致字符数虚高的报告模板行，允许拆 f-string 解决）
+- **禁裸 `except:`**（必须显式异常类型，网络容错除外并登记）
+- **单文件 > 500KB 拦截入库**（大二进制走 `archive/` 或 NAS）
+- **密钥/token 硬编码拦截**（启发式正则 + 人工评审）
+
+### 8.3 最佳实践要求（新代码落地时执行）
+
+- **多组件**：超阈值的 monolith 先拆再提交——引擎逻辑/IO/CLI 分离，一个模块一个职责。
+- **可复用**：同构逻辑出现 ≥2 次即抽函数/常量（如文件名归一化、表格行渲染）。
+- **可维护**：每项目 `README.md` 必备；规则参数进 `rules.json`/`config.json` 不硬编码；函数有 docstring。
+- **可测试**：判定/计算类逻辑配自检用例（参考 `ApparelGate/engine.py selftest` 模式），改动后必须全过。
+
+### 8.4 债务登记簿（per-file-ignores，只减不增）
+
+存量豁免全部登记在 `pyproject.toml` 的 `[tool.ruff.lint.per-file-ignores]`，每条注明原因与整改方向。
+**新增代码不得添加豁免**；存量整改后应删除对应条目（豁免数只减不增，防止债务常态化）。

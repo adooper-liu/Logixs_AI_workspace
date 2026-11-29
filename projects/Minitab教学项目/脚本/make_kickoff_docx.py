@@ -1,12 +1,12 @@
 # 把 02-启动包.md 转成可打印的 Word（docx）
 import re
 from pathlib import Path
+
 from docx import Document
-from docx.shared import Pt, Cm, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
 
 BASE = Path(r'D:\Logixs_AI_workspace\projects\Minitab教学项目')
 MD = BASE / '02-启动包.md'

@@ -1,18 +1,20 @@
 # 生成 T03 控制图反应计划卡 + T05 PPAP 标准包（含示例）
-import subprocess, sys
+import subprocess
+import sys
+
 try:
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.formatting.rule import FormulaRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'])
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.formatting.rule import FormulaRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 
 from pathlib import Path
 
@@ -311,9 +313,9 @@ box(ws, 2, 1, 2 + len(checks), 5)
 dv_result = DataValidation(type='list', formula1='"通过,不通过,不适用"', allow_blank=True)
 ws.add_data_validation(dv_result); dv_result.add(f'C3:C{2+len(checks)}')
 ws.conditional_formatting.add(f'C3:C{2+len(checks)}',
-    FormulaRule(formula=[f'C3="不通过"'], fill=PatternFill('solid', fgColor=RED)))
+    FormulaRule(formula=['C3="不通过"'], fill=PatternFill('solid', fgColor=RED)))
 ws.conditional_formatting.add(f'C3:C{2+len(checks)}',
-    FormulaRule(formula=[f'C3="通过"'], fill=PatternFill('solid', fgColor=GREEN)))
+    FormulaRule(formula=['C3="通过"'], fill=PatternFill('solid', fgColor=GREEN)))
 
 r = 4 + len(checks)
 ws.cell(row=r, column=2, value='不通过项数').font = Font(bold=True)

@@ -1,18 +1,20 @@
 # 生成 T13 特殊特性清单 / T14 DFMEA-PFMEA / T16 过程流程图（含示例）
-import subprocess, sys
+import subprocess
+import sys
+
 try:
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.formatting.rule import CellIsRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'openpyxl'])
     from openpyxl import Workbook, load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
     from openpyxl.formatting.rule import CellIsRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 
 from pathlib import Path
 
@@ -169,9 +171,6 @@ notes(ws, 'T14 DFMEA / PFMEA · 使用说明', [
 def fmea_sheet(name, ttl, first_col):
     ws = wb.create_sheet(name)
     title(ws, 1, ttl, 20)
-    head = [
-        ('项目/零件', '', 'FMEA 编号', '', '版本/日期', '', '小组', ''),
-    ]
     ws.cell(row=3, column=1, value='项目/零件').font = Font(bold=True, size=9)
     ws.cell(row=3, column=2, value='').fill = INPUTFILL
     ws.merge_cells('B3:D3')

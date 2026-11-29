@@ -6,7 +6,7 @@
 
 | 目录 | 用途 | 版本管理 |
 |---|---|---|
-| `projects/` | 项目归集区：**所有项目统一在此建子目录**（SupplyChainIntel、ApparelGate、ollama-tool、Minitab教学项目），约定见 [projects/README.md](projects/README.md) | 纳入 git |
+| `projects/` | 项目归集区：**所有项目统一在此建子目录**（SupplyChainIntel、ApparelGate、ollama-tool、Minitab教学项目、XuehuaMelodyVideo、MelodyLineVideoTool），约定见 [projects/README.md](projects/README.md) | 纳入 git |
 | `tools/` | Illustrator COM 桥接工具脚本（ai-bridge / ai / com-probe / keepalive） | 纳入 git |
 | `bridge/` | Illustrator 桥接运行时（requests / processed / results / heartbeat） | 不入 git（运行数据） |
 | `work/` | Illustrator JSX 脚本工作区（logo / 探针 / 测试脚本） | 脚本入库，产物不入 |

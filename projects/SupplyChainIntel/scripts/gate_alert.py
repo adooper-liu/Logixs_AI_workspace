@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 SupplyChainIntel · 闸门与周任务预警
 从 90天开发作战表_双航道合并.xlsx 提取 13 周排期与三道闸门，
@@ -12,7 +11,6 @@ SupplyChainIntel · 闸门与周任务预警
 """
 import argparse
 import json
-import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -28,7 +26,8 @@ GATES = [  # 来自「闸门与风险」表：三道闸门判定细则
      "fail": "未归因家淘汰，不进寄样"},
     {"gate": "闸门2 测试关", "week": 8, "standard": "测试项覆盖该品类退货主因；退货率>2.5一律淘汰",
      "fail": "淘汰并记黑名单，次年不触达"},
-    {"gate": "闸门3 定样关", "week": 11, "standard": "色卡/材质/结构/机芯全锁并封样；春夏款留足生产期",
+    {"gate": "闸门3 定样关", "week": 11,
+     "standard": "色卡/材质/结构/机芯全锁并封样；春夏款留足生产期",
      "fail": "延后即整季作废，宁可减款不可延期"},
 ]
 
@@ -109,12 +108,14 @@ def main():
                       f"剩 {days} 天" if days > 0 else f"已过 {g['week'] - wk} 周")
             report["gate_status"].append({**g, "gate_monday": gmonday.isoformat(),
                                           "days_until": days, "status": status})
-            lines.append(f"  {'★' if g['week'] == wk else '◇'} {g['gate']}（W{g['week']}，{gmonday.isoformat()}）：{status}")
+            mark = '★' if g['week'] == wk else '◇'
+            lines.append(f"  {mark} {g['gate']}（W{g['week']}，{gmonday.isoformat()}）：{status}")
             lines.append(f"     判定：{g['standard']} ｜ 不达标：{g['fail']}")
         # 上一闸门未过提示
         last = [g for g in GATES if g["week"] < wk]
         if last and wk not in [g["week"] for g in GATES]:
-            lines.append(f"  （上一闸门 {last[-1]['gate']} 应已过，若未判定请回查「闸门与风险」表）")
+            lines.append(
+                f"  （上一闸门 {last[-1]['gate']} 应已过，若未判定请回查「闸门与风险」表）")
 
     text = "\n".join(lines)
     print(text)

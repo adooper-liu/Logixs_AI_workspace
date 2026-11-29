@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 SupplyChainIntel · 首触话术卡批量生成
 从 master 主档按模板生成首触话术卡 → profiles/话术卡/
@@ -26,10 +25,12 @@ SEASON_MAP = [
     ("儿童", "儿童用品强季节性：秋冬定样 6/30 前，主销 Q4；春夏款已过线，抓补位款"),
     ("滑梯", "儿童用品强季节性：秋冬定样 6/30 前，主销 Q4"),
     ("秋千", "儿童用品强季节性：秋冬定样 6/30 前，主销 Q4"),
-    ("藤|花园|户外", "户外藤编/花园强季节性：春夏定样 9/30、下单 11/30，眼下正抢 1-3 月质检高峰产线"),
+    ("藤|花园|户外",
+     "户外藤编/花园强季节性：春夏定样 9/30、下单 11/30，眼下正抢 1-3 月质检高峰产线"),
     ("遮阳|伞", "遮阳伞强季节性：供给极薄，须提前锁产能；春夏定样 9/30、下单 11/30"),
     ("割草|链锯|吹|清洗|打草", "园林机械强季节性：春夏主销，定样 9/30、下单 11/30"),
-    ("按摩|可躺|办公椅|吧椅|沙龙|功能椅", "功能椅全年平稳（底仓）：可滚动小单测款，卖动再翻单，库存风险低"),
+    ("按摩|可躺|办公椅|吧椅|沙龙|功能椅",
+     "功能椅全年平稳（底仓）：可滚动小单测款，卖动再翻单，库存风险低"),
     ("沙发|床架|软体", "软体家具全年平稳（底仓）：滚动小单测款"),
     ("宠物", "宠物用品全年平稳（底仓）：滚动小单测款"),
     ("取暖|壁炉", "环境电器双波段：取暖器走秋冬，Q4 主销"),
@@ -66,7 +67,7 @@ def num_or_dash(v, fmt=None):
 def make_card(row) -> str:
     hit = num_or_dash(row["爆品率%"], 1)
     ret = num_or_dash(row["退货率"], 2)
-    over = "，⚠️超红线 2.5" if (ret != "—" and float(ret) > 2.5) else ""  # noqa
+    over = "，⚠️超红线 2.5" if (ret != "—" and float(ret) > 2.5) else ""
     highlights = []
     try:
         if float(row["爆品率%"]) >= BASELINE_HIT:
@@ -85,9 +86,10 @@ def make_card(row) -> str:
     contacts = str(row["联系电话"]).replace("，", " / ")
     return f"""# 首触话术卡 · {row['企业名称']}（{row['供应商ID']}）
 
-- 层级 {row['层级'] or '—'}/{row['开发层级'] or '—'}｜{row['产业带'] or row['大区']}｜风险{row['风险等级'] or '待补'}
+- 层级 {row['层级'] or '—'}/{row['开发层级'] or '—'}｜{row['产业带'] or row['大区']}
 - 联系人：{row['联系人'] or '待补'} {contacts}
-- 开场用爆品：{first_items or '待补'}；数据亮点：{"；".join(highlights) or "无爆品数据，以品类产能为切入点"}
+- 开场用爆品：{first_items or '待补'}
+- 数据亮点：{"；".join(highlights) or "无爆品数据，以品类产能为切入点"}
 - 切入品类：{row['主打品类'] or '待补'}｜旺季窗口：{season_hint(row['主打品类'])}
 - 风险提示：{risk_note(row['风险等级'])}
 - 下一步承诺：☐ 加微信发资料 ☐ 约电话 ☐ 寄样 ｜ 日期：____
@@ -99,7 +101,8 @@ def make_card(row) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--group"); ap.add_argument("--id")
+    ap.add_argument("--group")
+    ap.add_argument("--id")
     a = ap.parse_args()
 
     df = pd.read_csv(MASTER, dtype=str, encoding="utf-8-sig").fillna("")

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 ApparelGate · 服装厂工艺体系判定引擎
 把 Excel 里的 R1~R11 红线、W1~W14 立库判据、Gate-3 校验、最终判定从公式迁到代码。
@@ -41,9 +40,10 @@ def compute_roi(inp: dict) -> dict:
     price = n(inp.get("machine_price"))
     tco = price * P["tco_factor"] + n(inp.get("install_loss"))
     invest = tco
-    dep = tco / P["depreciation_years"] if P["depreciation_years"] else 0
-    maint = price * P["maintenance_rate"]
-    labor = n(inp.get("labor_saved")) * P["labor_rate_per_hour"] * P["hours_per_day"] * P["work_days_per_year"]
+    # 年折旧 = tco / P["depreciation_years"]；年维护 = price * P["maintenance_rate"]
+    # （规则源保留参数；当前 ROI 口径未采用，见 rules.json params）
+    labor = (n(inp.get("labor_saved")) * P["labor_rate_per_hour"]
+             * P["hours_per_day"] * P["work_days_per_year"])
     defect = n(inp.get("defect_count")) * P["defect_unit_cost"] * n(inp.get("defect_drop") or 0.6)
     rework = n(inp.get("rework_count")) * P["rework_unit_cost"] * n(inp.get("rework_drop") or 0.7)
     capacity = n(inp.get("capacity_add")) * n(inp.get("capacity_margin"))  # ④产能增量：保守不计入
@@ -56,7 +56,10 @@ def compute_roi(inp: dict) -> dict:
     # 采用值口径（Excel D52 注释）：保守静态 与 折后厂商值 取大者；厂商值缺省→仅取保守静态
     # ⚠ Excel C52 公式实为 MAX(C46,C49)（C46 空格、C49=乐观）→ 与注释不符，已记录待修
     adopted = max(static_months, vendor_disc) if vendor_disc else static_months
-    npv5 = -invest + sum(conservative / ((1 + P["discount_rate"]) ** y) for y in range(1, 6)) if conservative > 0 else 0 - invest
+    if conservative > 0:
+        npv5 = -invest + sum(conservative / ((1 + P["discount_rate"]) ** y) for y in range(1, 6))
+    else:
+        npv5 = -invest
     return {
         "tco": tco, "invest": invest, "annual_conservative": conservative,
         "annual_optimistic": optimistic, "static_payback_months": static_months,
@@ -80,8 +83,11 @@ def eval_redlines(inp: dict, roi: dict) -> list:
                      "conservative": conservative})
 
     if n(roi["adopted_payback_months"]) > P["roi_caution_months"]:
-        hit("R1", RULES["redlines"][0]["name"], f"采用回本 {roi['adopted_payback_months']:.1f} 月 > 22")
-    if n(inp.get("defect_count")) == 0 and n(inp.get("rework_count")) == 0 and n(inp.get("labor_saved")) == 0:
+        hit("R1", RULES["redlines"][0]["name"],
+            f"采用回本 {roi['adopted_payback_months']:.1f} 月 > 22")
+    no_gain = (n(inp.get("defect_count")) == 0 and n(inp.get("rework_count")) == 0
+               and n(inp.get("labor_saved")) == 0)
+    if no_gain:
         hit("R2", "无本品类台账支撑", "三项收益基数全 0")
     if device in QUILT_DEVICES and cat != "羽绒/工装":
         hit("R3", "非羽绒厂申充绒/绗缝", f"品类={cat}")
@@ -97,16 +103,21 @@ def eval_redlines(inp: dict, roi: dict) -> list:
     if n(inp.get("weak_dims")) >= P["r8_weak_dims_threshold"] and price > 0:
         hit("R8", "十维短板≥4 且申硬件", f"短板 {inp.get('weak_dims')} 维")
     # R9：T 值缺失 → 保守不批（申硬件时）
-    t1 = inp.get("T1", ""); t3 = inp.get("T3", ""); t8 = n(inp.get("T8"))
+    t1 = inp.get("T1", "")
+    t3 = inp.get("T3", "")
+    t8 = n(inp.get("T8"))
     if price > 0:
         if t1 == "":
-            hit("R9", "处于第一级/无工艺底座仍申硬件", "未接入采集表（T1 缺）：按保守处理", conservative=True)
+            hit("R9", "处于第一级/无工艺底座仍申硬件",
+                "未接入采集表（T1 缺）：按保守处理", conservative=True)
         elif t1 == "第一级" or t3 != "通过" or t8 > 0:
             hit("R9", "处于第一级/无工艺底座仍申硬件",
                 f"级别={t1} Gate1={t3} 协同拦截={t8}")
     # R10：流转/立库类
     if is_flow_device(device):
-        t4 = inp.get("T4", ""); t11 = n(inp.get("T11")); t11_raw = inp.get("T11", "")
+        t4 = inp.get("T4", "")
+        t11 = n(inp.get("T11"))
+        t11_raw = inp.get("T11", "")
         whv = inp.get("warehouse_verdict", "")
         if t4 == "" or t11_raw == "":
             hit("R10", "申流转/立库但 T 值未接入", "T4/T11 缺：按保守处理", conservative=True)
@@ -132,33 +143,54 @@ def eval_warehouse(inp: dict, roi: dict) -> dict:
     def add(wid, name, status, note=""):
         items.append({"id": wid, "name": name, "status": status, "note": note})
     t1 = inp.get("T1", "")
-    add("W1", "当前工艺级别", "通过" if t1 in ("第二级", "第三级") else ("⚠ 未接入" if not t1 else "❌ 仍在第一级"),
+    w1_status = ("通过" if t1 in ("第二级", "第三级")
+                 else ("⚠ 未接入" if not t1 else "❌ 仍在第一级"))
+    add("W1", "当前工艺级别", w1_status,
         "第一级工艺卡没固化，立库只把乱料送得更快")
     t4 = inp.get("T4", "")
-    add("W2", "Gate-2 专机投入", "通过" if t4 == "通过" else ("⚠ 未接入" if not t4 else "❌ Gate-2 未过"))
+    w2 = ("通过" if t4 == "通过" else ("⚠ 未接入" if not t4 else "❌ Gate-2 未过"))
+    add("W2", "Gate-2 专机投入", w2)
     t9 = inp.get("T9", "")
-    add("W3", "一扎一码已实装", "通过" if t9 == "是" else ("⚠ 未接入" if not t9 else "❌ 无唯一码=数据无锚点"))
+    w3 = ("通过" if t9 == "是" else ("⚠ 未接入" if not t9 else "❌ 无唯一码=数据无锚点"))
+    add("W3", "一扎一码已实装", w3)
     t10 = inp.get("T10", "")
-    add("W4", "载具唯一码", "通过" if t10 == "是" else ("⚠ 未接入" if not t10 else "❌ 立库出料接不进产线"))
+    w4 = ("通过" if t10 == "是" else ("⚠ 未接入" if not t10 else "❌ 立库出料接不进产线"))
+    add("W4", "载具唯一码", w4)
     t11 = n(inp.get("T11"))
     add("W5", "工艺卡覆盖工序数", "通过" if t11 >= P["gate3_process_cards_min"] else "❌ 不足 20")
-    add("W6", "辅料SKU数", "通过" if n(inp.get("w_sku")) > P["warehouse_sku_min"] else "❌ 人工货架更快更省")
-    add("W7", "月齐套单数", "通过" if n(inp.get("w_kits")) > P["warehouse_monthly_kits_min"] else "❌ 量不足")
-    add("W8", "找料工时占比", "通过" if 0 < n(inp.get("w_search_ratio")) <= P["warehouse_search_ratio_max"] else "❌")
+    w6 = n(inp.get("w_sku")) > P["warehouse_sku_min"]
+    add("W6", "辅料SKU数", "通过" if w6 else "❌ 人工货架更快更省")
+    w7 = n(inp.get("w_kits")) > P["warehouse_monthly_kits_min"]
+    add("W7", "月齐套单数", "通过" if w7 else "❌ 量不足")
+    w8_ok = 0 < n(inp.get("w_search_ratio")) <= P["warehouse_search_ratio_max"]
+    add("W8", "找料工时占比", "通过" if w8_ok else "❌")
+    def wh_verdict(val, limit_max, unit):
+        """W9~W11 同构判定：未填 ⚠ / 通过 / 超基线 ⚠。"""
+        if not val:
+            return "⚠ 未填"
+        return "通过" if val <= limit_max else f"⚠ 基线过高（>{limit_max}{unit}）"
+
     t13 = n(inp.get("T13"))
-    add("W9", "平均找料分钟", "⚠ 未填" if not t13 else ("通过" if t13 <= P["warehouse_find_time_max"] else "⚠ 基线过高"))
+    add("W9", "平均找料分钟", wh_verdict(t13, P["warehouse_find_time_max"], "分钟"))
     t14 = n(inp.get("T14"))
-    add("W10", "齐套等待分钟", "⚠ 未填" if not t14 else ("通过" if t14 <= P["warehouse_kit_wait_max"] else "⚠ 基线过高"))
+    add("W10", "齐套等待分钟", wh_verdict(t14, P["warehouse_kit_wait_max"], "分钟"))
     t15 = n(inp.get("T15"))
-    add("W11", "换款时间分钟", "⚠ 未填" if not t15 else ("通过" if t15 <= P["warehouse_changeover_max"] else "❌ >2小时，立库放大换款损失"))
+    w11 = ("⚠ 未填" if not t15
+           else ("通过" if t15 <= P["warehouse_changeover_max"]
+                 else "❌ >2小时，立库放大换款损失"))
+    add("W11", "换款时间分钟", w11)
     t12r = n(inp.get("w_rush_ratio"))
-    add("W12", "小单快反占比", "⚠ 未填" if not t12r else ("通过" if t12r >= P["warehouse_rush_ratio_min"] else "⚠ 大单厂暂缓"))
+    w12 = ("⚠ 未填" if not t12r
+           else ("通过" if t12r >= P["warehouse_rush_ratio_min"] else "⚠ 大单厂暂缓"))
+    add("W12", "小单快反占比", w12)
     if "AS/RS" in device:
         add("W13", "档位匹配", "❌ 面料高位库·代工成衣厂不成立")
     else:
         add("W13", "档位匹配", "通过")
     pb = n(roi["adopted_payback_months"])
-    add("W14", "回本期", "⚠ 回本期待算" if pb <= 0 else ("通过" if pb <= P["warehouse_roi_months"] else "❌ >22 个月"))
+    w14 = ("⚠ 回本期待算" if pb <= 0
+           else ("通过" if pb <= P["warehouse_roi_months"] else "❌ >22 个月"))
+    add("W14", "回本期", w14)
     fails = [i for i in items if i["status"].startswith("❌")]
     warns = [i for i in items if i["status"].startswith("⚠")]
     if fails:
@@ -183,7 +215,8 @@ def eval_gate3(inp: dict) -> dict:
         ("工序卡单源录入", inp.get("plm_single_source") == "是"),
         ("ECN会签生效", inp.get("plm_ecn_signed") == "是"),
         ("版次冻结旧版", inp.get("plm_version_freeze") == "是"),
-        ("跨表T值一致", inp.get("T9") == inp.get("plm_t9_side") and inp.get("T10") == inp.get("plm_t10_side")),
+        ("跨表T值一致",
+         inp.get("T9") == inp.get("plm_t9_side") and inp.get("T10") == inp.get("plm_t10_side")),
     ]
     ok = sum(1 for _, v in checks if v)
     missing = [k for k, v in checks if not v]
@@ -233,7 +266,8 @@ def render_md(report: dict) -> str:
     L += ["## ROI（保守口径）", "| 项 | 值 |", "|---|---|",
           f"| TCO（裸机×{P['tco_factor']}） | {r['tco']:,.0f} 元 |",
           f"| 保守年收益 A | {r['annual_conservative']:,.0f} 元 |",
-          f"| 静态回本 / 乐观 / 采用 | {r['static_payback_months']:.1f} / {r['optimistic_payback_months']:.1f} / **{r['adopted_payback_months']:.1f} 月** |",
+          f"| 静态回本 / 乐观 / 采用 | {r['static_payback_months']:.1f} "
+          f"/ {r['optimistic_payback_months']:.1f} / **{r['adopted_payback_months']:.1f} 月** |",
           f"| 5年NPV | {r['npv5']:,.0f} 元 |", ""]
     if report["redline_hits"]:
         L += ["## 红线命中", "| 红线 | 名称 | 说明 |", "|---|---|---|"]
@@ -250,7 +284,9 @@ def render_md(report: dict) -> str:
     L += ["", "## Gate-3（PLM 工艺真源）", f"{report['gate3']['verdict']}"]
     if report["gate3"]["missing"]:
         L.append(f"缺口：{'、'.join(report['gate3']['missing'])}")
-    L += ["", "---", "*本报告由代码引擎生成；Excel 评审卡如与引擎结论冲突，以引擎规则版本为准并回查 rules.json。*"]
+    L += ["", "---",
+          "*本报告由代码引擎生成；Excel 评审卡如与引擎结论冲突，"
+          "以引擎规则版本为准并回查 rules.json。*"]
     return "\n".join(L)
 
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 r"""
 工作区卫生检查：验证 CONVENTIONS 的关键约定是否被遵守。
 用法：python scripts/workspace_hygiene.py
@@ -12,9 +11,11 @@ WS = Path(r"D:\Logixs_AI_workspace")
 
 # 根目录允许的白名单（与 CLAUDE.md / CONVENTIONS 保持一致）
 ALLOWED_ROOT_FILES = {"README.md", "CLAUDE.md"}
-ALLOWED_ROOT_DOT = {".git", ".gitignore", ".editorconfig", ".gitattributes",
-                    ".dsh-acl", ".dsh-plugin-catalog.json", ".video-candidates.json",
+ALLOWED_ROOT_DOT = {".git", ".gitignore", ".editorconfig", ".gitattributes", ".dsh-acl",
+                    ".dsh-plugin-catalog.json", ".video-candidates.json",
                     ".video-plugins.mjs", ".video-rank.mjs"}
+# 根目录工作区配置文件（同 .editorconfig 性质，工具链单点配置）
+ALLOWED_ROOT_FILES |= {"pyproject.toml"}
 ALLOWED_ROOT_DIRS = {"tools", "bridge", "work", "logs",
                      "scripts", "docs", "archive", "projects"}
 
@@ -24,7 +25,8 @@ DIR_RULES = {
     "scripts": {"no_project_files": True},   # 工作区级脚本：不允许项目专属文件
     "docs": {"allowed_ext": {".md"}},        # 工作区级文档：只放文档
 }
-RUNTIME_JUNK = {"__pycache__", "node_modules", ".venv", "venv", "Thumbs.db", "Desktop.ini", ".DS_Store"}
+RUNTIME_JUNK = {"__pycache__", "node_modules", ".venv", "venv",
+                "Thumbs.db", "Desktop.ini", ".DS_Store"}
 
 issues = []
 
@@ -33,14 +35,13 @@ for p in WS.iterdir():
     if p.is_file():
         if p.name not in ALLOWED_ROOT_FILES and p.name not in ALLOWED_ROOT_DOT:
             issues.append(f"根目录散文件：{p.name}（先归类再继续）")
-    elif p.is_dir() and not p.name.startswith("."):
-        if p.name not in ALLOWED_ROOT_DIRS:
-            issues.append(f"根目录未登记目录：{p.name}/（登记进 README 结构表或移入 archive/）")
+    elif p.is_dir() and not p.name.startswith(".") and p.name not in ALLOWED_ROOT_DIRS:
+        issues.append(f"根目录未登记目录：{p.name}/（登记进 README 结构表或移入 archive/）")
 
 # 2) git 工作区干净（无未提交变更）
 try:
     out = subprocess.run(["git", "status", "--porcelain"], cwd=WS, capture_output=True,
-                         text=True, encoding="utf-8", errors="replace").stdout.strip()
+                         text=True, encoding="utf-8", errors="replace", check=False).stdout.strip()
     if out:
         n = len(out.splitlines())
         issues.append(f"git 有 {n} 条未提交变更（工作区应保持干净，及时提交）")
@@ -53,15 +54,11 @@ if not idx.exists():
     issues.append("docs/项目总索引.md 不存在（运行 scripts/build_project_index.py 生成）")
 
 # 4) 运行垃圾（缓存/系统文件）不得出现在任何纳入 git 的目录
+def in_ignored(p: Path) -> bool:
+    return ".git" in p.parts or any(seg in GITIgnored_DIRS for seg in p.parts)
+
 for junk_dir in RUNTIME_JUNK:
-    hits = [p for p in WS.rglob(junk_dir) if ".git" not in p.parts and p.parts[1] not in GITIgnored_DIRS] \
-        if not junk_dir.startswith(".") else []
-    if junk_dir.startswith("."):
-        hits = [p for p in WS.rglob(junk_dir) if ".git" not in p.parts
-                and not any(seg in GITIgnored_DIRS for seg in p.parts)]
-    if junk_dir in {"Thumbs.db", "Desktop.ini", ".DS_Store"}:
-        hits = [p for p in WS.rglob(junk_dir) if ".git" not in p.parts
-                and not any(seg in GITIgnored_DIRS for seg in p.parts)]
+    hits = [p for p in WS.rglob(junk_dir) if not in_ignored(p)]
     if hits:
         preview = ", ".join(str(h.relative_to(WS)) for h in hits[:3])
         more = f" 等 {len(hits)} 处" if len(hits) > 3 else ""
@@ -85,12 +82,13 @@ if proj_root.is_dir():
             issues.append(f"projects/ 内散文件：{p.name}（移入对应项目目录或 archive/）")
 
 # 7) logs/ 与 bridge/ 只含机器输出（发现手写文档类扩展名则提示）
+HANDWRITE_EXTS = {".md", ".py", ".ps1", ".mjs", ".js", ".docx", ".xlsx"}
 for d in ("logs", "bridge"):
     dpath = WS / d
     if not dpath.is_dir():
         continue
     for p in dpath.rglob("*"):
-        if p.is_file() and p.suffix.lower() in {".md", ".py", ".ps1", ".mjs", ".js", ".docx", ".xlsx"}:
+        if p.is_file() and p.suffix.lower() in HANDWRITE_EXTS:
             issues.append(f"{d}/ 内发现疑似手写文件：{p.relative_to(WS)}（移到项目或 docs/）")
             break
 
