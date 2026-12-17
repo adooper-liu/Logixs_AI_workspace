@@ -13,9 +13,9 @@
 | `docs/` | 工作区级文档与规范 | CONVENTIONS、项目总索引等工作区文档 | 项目专属文档（放项目内）；数据快照；生成产物（索引由脚本重建） |
 | `archive/` | 一次性产物、抓包、备份、已结束项目打包 | 带 `_YYYYMMDD` 日期后缀的临时文件与目录 | **任何需要长期引用的文件**（应入 git 或进项目）；无日期后缀的来路不明文件 |
 | `logs/` | 机器输出：运行日志、诊断报告、基准结果 | 日志与机器生成文件（均不入 git） | 手写文档、源码、任何要保留的结果（升格进项目或 docs） |
-| `tools/` | Illustrator COM 桥接工具脚本 | 桥接 ps1 工具脚本 | 运行产物、日志 |
-| `bridge/` | Illustrator 桥接**运行时**（机器写） | 桥接进程自动写：requests/processed/results/heartbeat | 人工放置任何文件；改动机器写入的内容 |
-| `work/` | Illustrator JSX 脚本工作区 | jsx 脚本（入库）与设计产物（`.ai`/png 不入库） | 与 Illustrator 无关的文件 |
+| `tools/` | COM 桥接工具脚本（Illustrator：ai-bridge/ai/com-probe/keepalive；AutoCAD：cad-bridge/cad） | 桥接 ps1 工具脚本 | 运行产物、日志 |
+| `bridge/` | 桥接**运行时**（机器写）：Illustrator 桥 `bridge/`（requests/processed/results/heartbeat）；AutoCAD 桥 `bridge/cad/`（同构 + tmp） | 桥接进程自动写 | 人工放置任何文件；改动机器写入的内容 |
+| `work/` | Illustrator JSX 与 AutoCAD LISP 脚本工作区 | jsx/lsp 脚本（入库）与设计产物（`.ai`/png/dwg 不入库） | 与桥接无关的文件 |
 | 根目录 | 仅目录与工作区入口文件 | 只允许：一级目录、`README.md`、`CLAUDE.md`、点开头工具文件（由 DSH/插件管理，勿动） | 任何散文件（**新文件落根目录视为违规，先归类再继续**） |
 
 ### 防污染要点

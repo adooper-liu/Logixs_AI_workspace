@@ -15,7 +15,7 @@
 - 手写源码 / 脚本 → 所在项目目录内；工作区级脚本 → `scripts/`；工作区级文档与规范 → `docs/`。
 - 一次性运行产物、抓包、备份 → `archive/`（带 `_YYYYMMDD` 日期后缀，不入 git，超过 30 天无引用可删）。
 - 运行日志、诊断报告、基准结果等机器输出 → `logs/`（不入 git）；缓存（`__pycache__`/`node_modules`）不入 git。
-- `bridge/` 是 Illustrator 桥接运行时，由机器自动写入，人工勿放文件。
+- `bridge/` 是桥接运行时（Illustrator 桥在根、AutoCAD 桥在 `bridge/cad/`），由桥接守护进程自动写入，人工勿放文件。守护脚本在 `tools/`（ai-bridge.ps1 / cad-bridge.ps1），需在普通 PowerShell 窗口启动（沙箱内会崩溃）。
 - 根目录点开头的隐藏工具文件由 DSH 与插件管理，保留原位，勿移动或改动。
 
 ## Git

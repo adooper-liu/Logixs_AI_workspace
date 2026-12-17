@@ -7,9 +7,9 @@
 | 目录 | 用途 | 版本管理 |
 |---|---|---|
 | `projects/` | 项目归集区：**所有项目统一在此建子目录**（SupplyChainIntel、ApparelGate、ollama-tool、Minitab教学项目、XuehuaMelodyVideo、MelodyLineVideoTool），约定见 [projects/README.md](projects/README.md) | 纳入 git |
-| `tools/` | Illustrator COM 桥接工具脚本（ai-bridge / ai / com-probe / keepalive） | 纳入 git |
-| `bridge/` | Illustrator 桥接运行时（requests / processed / results / heartbeat） | 不入 git（运行数据） |
-| `work/` | Illustrator JSX 脚本工作区（logo / 探针 / 测试脚本） | 脚本入库，产物不入 |
+| `tools/` | COM 桥接工具脚本（Illustrator：ai-bridge / ai / com-probe / keepalive；AutoCAD：cad-bridge / cad） | 纳入 git |
+| `bridge/` | 桥接运行时（Illustrator 桥：requests / processed / results / heartbeat；AutoCAD 桥在 `bridge/cad/` 同构 + tmp） | 不入 git（运行数据） |
+| `work/` | Illustrator JSX 与 AutoCAD LISP 脚本工作区（logo / 探针 / 测试脚本） | 脚本入库，产物不入 |
 | `logs/` | 运行日志输出目录（含 ACL 诊断报告等） | 不入 git |
 | `scripts/` | 工作区级脚本：ollama 基准测试、DSH 配置校验等 | 纳入 git |
 | `docs/` | 工作区级文档与规范 | 纳入 git |

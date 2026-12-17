@@ -14,11 +14,8 @@ work/**/*.png
 projects/*/产出/
 projects/*/素材/
 
-# ===== Illustrator 桥接运行时 =====
-bridge/requests/
-bridge/processed/
-bridge/results/
-bridge/heartbeat.json
+# ===== 桥接运行时（Illustrator 桥 + AutoCAD 桥）=====
+bridge/
 
 # ===== 设计产物二进制 =====
 *.ai
